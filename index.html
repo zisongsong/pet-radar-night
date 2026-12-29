@@ -553,11 +553,67 @@ function paintGlobe(k){
 }
 // Start the controls before media, GPU code and desktop-only decorations.
 function loadPhoto(id,name) {
- const p=get(id);
- if(!p.getAttribute('src')){
-  p.addEventListener('error',()=>{p.src='assets/'+name+'.jpg'}, {once:true});
-  p.src='assets/'+name+(compactView?'.webp':'.jpg')
- }
+ const img=id==='atlas'?night:get(id);
+ if(img.flightReady)return img.flightReady;
+ const isAtlas=id==='atlas',path='assets/'+name;
+ const variants=isAtlas?['.webp','-small.webp']:['.jpg','.webp'];
+ if(compactView)variants.reverse();
+ img.fetchPriority='high';
+ const pending=new Promise((resolve,reject)=>{
+  let closed=false,alt=null,timer,slow;
+  const clean=()=>{
+   closed=true;clearTimeout(timer);clearTimeout(slow);
+   img.removeEventListener('load',loaded);img.removeEventListener('error',failed)
+  };
+  function fail(){if(closed)return;clean();reject(Error(name))}
+  async function loaded(){
+   if(closed||!img.naturalWidth)return;
+   const current=img.src;
+   try{if(img.decode)await img.decode()}catch{if(current===img.src)failed();return}
+   if(closed||current!==img.src||!img.naturalWidth)return;
+   clean();if(isAtlas){if(window.THREE)loadGlobe();else setTimeout(loadGlobe,1150)}resolve(true)
+  }
+  function fallback(){
+   if(alt||closed)return;
+   alt=new Image();alt.fetchPriority='high';
+   alt.onload=()=>{if(!closed&&!img.naturalWidth)img.src=alt.src};
+   alt.onerror=()=>{if(!closed&&img.complete&&!img.naturalWidth)fail()};
+   alt.src=photoURL(path+variants[1])
+  }
+  function failed(){
+   if(closed)return;
+   if(alt&&alt.complete){if(alt.naturalWidth&&img.src!==alt.src)img.src=alt.src;else fail()}
+   else fallback()
+  }
+  img.addEventListener('load',loaded);img.addEventListener('error',failed);
+  slow=setTimeout(fallback,3200);
+  timer=setTimeout(fail,30000);
+  img.src=photoURL(path+variants[0])
+ });
+ img.flightReady=pending.catch(()=>{img.flightReady=null;return false});
+ return img.flightReady
+}
+function photoURL(path){return path}
+function flightPlates(){
+ return Promise.all([loadPhoto('atlas','atlas'),loadPhoto('flyover','axis'),loadPhoto('air','district')])
+}
+let flightRequest=0;
+function resetFlightRequest(){
+ flightRequest++;
+ const btn=get('locationForm').querySelector('.prime');
+ btn.disabled=false;btn.textContent='确认位置，开启雷达'
+}
+async function confirmFlight(){
+ const ticket=++flightRequest,btn=get('locationForm').querySelector('.prime');
+ btn.disabled=true;
+ const slow=setTimeout(()=>{if(ticket===flightRequest)btn.textContent='正在加载夜景…'},300);
+ const ok=await flightPlates();clearTimeout(slow);
+ if(ticket!==flightRequest||!drawer.open)return;
+ resetFlightRequest();
+ if(!ok.every(Boolean)){btn.textContent='夜景加载失败，点击重试';return}
+ if(!astro)loadGlobe();
+ shopName=get('shopInput').value.trim().replace(/\s+/g,' ')||defaultShop;get('shopInput').value=shopName;
+ assignPosition();closeSheet(drawer);go(4)
 }
 function loadModule(name,then){
  const s=document.createElement('script');s.async=true;
@@ -574,7 +630,7 @@ function loadPaper(){
 function startMap(){
  loadPaper();
  if(startMap.done)return;startMap.done=true;
- loadPhoto('air','district');loadPhoto('flyover','axis');
+ flightPlates();
  fetch('assets/borders.json').then(r=>r.json()).then(b=>{boundaries=b}).catch(()=>{});
 }
 function startPage(){
@@ -584,8 +640,7 @@ function startPage(){
   }
  };
  get('air').addEventListener('load',waveReady);
- night.onload=()=>{if(window.THREE)loadGlobe();else setTimeout(loadGlobe,1150)};
- night.src='assets/atlas'+(compactView?'-small':'')+'.webp';
+ loadPhoto('atlas','atlas');
  loadModule('three',()=>{loadGlobe();waveReady()});
  if(!matchMedia('(pointer:coarse)').matches || matchMedia('(any-pointer:fine)').matches)loadModule('cursor');
  else addEventListener('pointermove',function useMouse(e){
@@ -596,7 +651,7 @@ function startPage(){
   const img=get('river'),full=new Image();full.onload=()=>{if(!film.hidden)img.src=full.src};full.src='assets/river.jpg'
  }
  setTimeout(()=>{if(!drawer.open)startCity()},320);
- drawer.addEventListener('close',()=>{if(page===0)startCity()})
+ drawer.addEventListener('close',()=>{resetFlightRequest();if(page===0)startCity()})
 }
 
 function prepareWave(){
@@ -714,7 +769,7 @@ function globeEngine(atlas){
 }
 function fallbackAtlas(a){
  // Inverse orthographic projection for viewers without WebGL.
- const g=a.getContext('2d'),pix=new Uint32Array(g.getImageData(0,0,a.width,a.height).data.buffer);
+ const g=a.getContext('2d'),pix=g.getImageData(0,0,a.width,a.height).data;
  let out=canvas(1,1),m=out.getContext('2d'),img,d;
  return (x,y,r,l,b)=>{
  let f=Math.min(1,Math.sqrt(211000/(W*H))),w=Math.round(W*f),h=Math.round(H*f);
@@ -723,16 +778,31 @@ function fallbackAtlas(a){
  for(let j=0,k=0;j<h;j++){
  let v=(y-j/f)/r;for(let i=0;i<w;i++,k++){
  let u=(i/f-x)/r,z=1-u*u-v*v;if(z<=0){d[k]=0;continue}z=Math.sqrt(z);
- let X=2048+652*(l+Math.atan2(u,z*c-v*s)),Y=1024-652*Math.asin(v*c+z*s);
- d[k]=pix[((X*a.width/4096)&(a.width-1))+a.width*Math.max(0,Math.min(a.height-1,(Y*a.height/2048)|0))]
+ const X=(.5+(l+Math.atan2(u,z*c-v*s))/tau)*a.width-.5;
+ const Y=Math.max(0,Math.min(a.height-1,(.5-Math.asin(Math.min(1,Math.max(-1,v*c+z*s)))/pi)*a.height-.5));
+ const left=Math.floor(X),top=Math.floor(Y),fx=X-left,fy=Y-top;
+ const ix=(left+a.width)%a.width,jx=(ix+1)%a.width;
+ const lo=top*a.width,hi=Math.min(top+1,a.height-1)*a.width;
+ const i0=(lo+ix)*4,i1=(lo+jx)*4,i2=(hi+ix)*4,i3=(hi+jx)*4;
+ const dest=k*4;
+ for(let channel=0;channel<3;channel++){
+   const north=pix[i0+channel]*(1-fx)+pix[i1+channel]*fx;
+   const south=pix[i2+channel]*(1-fx)+pix[i3+channel]*fx;
+   img.data[dest+channel]=north*(1-fy)+south*fy;
+ }
+ img.data[dest+3]=255;
  }}
  m.putImageData(img,0,0);stage.drawImage(out,0,0,W,H)
  }
 }
+let attemptedGPU=false;
 function loadGlobe(){
- if(!night.naturalWidth || astro)return;
- try{if(!window.THREE)throw Error();astro=globeEngine(night)}
- catch{
+ if(!night.naturalWidth)return;
+ if(window.THREE&&!attemptedGPU){
+  attemptedGPU=true;
+  try{astro=globeEngine(night);return}catch{}
+ }
+ if(!astro){
  const a=canvas(night.width,night.height);a.getContext('2d').drawImage(night,0,0);astro=fallbackAtlas(a)
  }
 }
@@ -2882,8 +2952,8 @@ function meterRead(f){
 
 fill(0,['四川省','成都市','武侯区','玉林街道']);assignPosition();
 get('dismiss').onclick=()=>closeSheet(drawer);
-get('home').onclick=()=>{startMap();get('shopInput').value=shopName;fill(0,address.names);openSheet(drawer);lowerBed(true);if(page===4)haltScore()};
-get('locationForm').onsubmit=e=>{e.preventDefault();shopName=get('shopInput').value.trim().replace(/\s+/g,' ')||defaultShop;get('shopInput').value=shopName;assignPosition();closeSheet(drawer);go(4)};
+get('home').onclick=()=>{resetFlightRequest();startMap();get('shopInput').value=shopName;fill(0,address.names);openSheet(drawer);lowerBed(true);if(page===4)haltScore()};
+get('locationForm').onsubmit=e=>{e.preventDefault();confirmFlight()};
 function go(n){
  cancelReplay();manualRise=false;
  windPhase=paperAmount=0;
