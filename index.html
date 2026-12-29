@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta name="night-build" content="wind-paper-galaxy-1"><meta charset="UTF-8"><link rel="icon" href="data:,"><title>宠业获客雷达 · 夜航</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{font:16px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#020b18;color:#fff7e9;--a:#ffdb9c;--e:4.4vw;--gold:#f6d198;--border:#a9caff33;user-select:none}
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="night-build" content="city-ink-rounds-2"><meta charset="UTF-8"><link rel="icon" href="data:,"><title>宠业获客雷达 · 夜航</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{font:16px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#020b18;color:#fff7e9;--a:#ffdb9c;--e:4.4vw;--gold:#f6d198;--border:#a9caff33;user-select:none}
 button{font:inherit;padding:0;color:inherit;cursor:pointer;background:none;border:none;touch-action:manipulation;transition:transform .24s,color .24s,box-shadow .24s}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:5px}button:hover{color:var(--a)}button:active{transform:scale(.965)}[hidden]{display:none!important}
 #city,#veil,#stars,#city>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #city{background:radial-gradient(ellipse at 50% 30%,#10233b,#030d1d 57%,#020611)}
@@ -281,7 +281,7 @@ body{position:fixed;inset:0}
 @media(max-aspect-ratio:6/5){
  body:is([data-page="4"],[data-page="1"]) #place{bottom:calc(3.3dvh + 45px)}
  [data-page="4"] #meter{top:78dvh}
- #mapCredit{font-size:9px;max-width:56vw}
+ #mapCredit{font-size:9px;max-width:54vw;bottom:max(1.1dvh,env(safe-area-inset-bottom));line-height:1.18}
 }
 @media(max-height:540px) and (orientation:landscape){
  #mapCredit{font-size:9px;bottom:2.1dvh}
@@ -421,7 +421,7 @@ window.radarSlow=setTimeout(()=>{
   <div class="top"><span>门店与位置</span><button type="button" id="locationSound" aria-pressed="true">静音</button><button id="dismiss" type="button" aria-label="关闭">×</button></div>
   <label class="nameField">宠物店名称<input id="shopInput" value="小岛宠物店" placeholder="小岛宠物店" maxlength="24" autocomplete="off"></label><div class="inputs"><label>省份<select id="province"></select></label><label>城市<select id="town"></select></label>
   <label>区县<select id="district"></select></label><label>街道 / 乡镇<select id="street"></select></label></div>
-  <div id="readout"></div><p>坐标按行政区中心示意。街道用于演示标注，夜景和路网沿用成都样图。不会读取设备位置。</p>
+  <div id="readout"></div><p>坐标按行政区中心示意。街道用于演示标注，夜景沿用成都样图。线绘路网按参考坐标加载，部分地区需联网。不会读取设备位置。</p>
   <button type="submit" autofocus class="prime">确认位置，开启雷达</button>
 </form></dialog>
 <main>
@@ -429,7 +429,7 @@ window.radarSlow=setTimeout(()=>{
 <article class="page" inert id="ask"><h1>周边 <em>500 米</em>，<br>有多少意向客户？</h1><button class="prime" id="scan"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M2 12H22"/></svg>开启扫描</button></article>
 <article class="page" inert id="radar" aria-label="模拟雷达扫描"><span id="tally" class="sr"></span></article>
 <article class="page" inert id="report"><div class="sr" id="summary"></div><canvas id="sky"></canvas><canvas id="stage"></canvas>
-<div id="galHead"><div><div class="kicker"><span id="returnSlot"></span>模拟演示　/　周边 500 米</div><h1><span id="total">28</span>条意向线索</h1></div>
+<div id="galHead"><div><div class="kicker"><span id="returnSlot"></span>模拟演示　/　周边 500 米</div><h1><span id="total">0</span>条意向线索</h1></div>
 <div class="guide"><div><svg viewBox="0 0 38 20"><circle cx="6" cy="10" r="3.2"/><circle cx="25" cy="10" r="8.6"/></svg>星球越大，线索越多</div>
 <div><svg viewBox="0 0 38 20"><circle cx="7" cy="10" r="5"/><path d="M15 10H35M20 5L15 10L20 15"/></svg>越靠近门店，意向越强</div></div>
 </div>
@@ -438,7 +438,7 @@ window.radarSlow=setTimeout(()=>{
 <section id="detail" hidden><div><b id="heading"></b><div id="quote"></div></div><button id="resume">返回总览</button></section>
 </article>
 </main>
-<div id="mapCredit">成都路网示意 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+<div id="mapCredit"><span id="inkPlace"></span><br><span id="networkCredit" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
 <footer><button id="prev" hidden>‹　返回</button><span id="tip">拖动旋转 · 滚轮缩放</span><button id="repeat" hidden>重播定位 ↻</button></footer>
 <noscript>请在浏览器中开启 JavaScript 后查看互动演示。</noscript>
 <dialog id="show">
@@ -447,7 +447,7 @@ window.radarSlow=setTimeout(()=>{
   <video id="accountFilm" muted playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="对标账号实录" hidden data-movie="ACC_MOV"></video>
 </div>
 <section class="filmStatus" aria-label="实录分级与模拟看板联动">
-  <div class="recap"><b id="filmTotal">28</b><span>条意向线索<small id="addedText">模拟 28 · 实录 +0</small></span></div>
+  <div class="recap"><b id="filmTotal">0</b><span>条意向线索<small id="addedText">模拟 0 · 实录 +0</small></span></div>
   <div id="linkedTiers"></div>
   <button id="playToggle" type="button">暂停</button>
 </section>
@@ -551,7 +551,7 @@ function loadPaper(){
  if(!loadPaper.started){
   loadPaper.started=true;
   const el=document.createElement('script');el.async=true;
-  el.src='assets/sketch.js?v=417aafe522';el.fetchPriority='low';
+  el.src='assets/sketch.js?v=105731a13e';el.fetchPriority='low';
   el.onerror=()=>{loadPaper.started=false};document.head.appendChild(el)
  }
 }
@@ -1222,6 +1222,50 @@ THIS SOFTWARE.
 })();
 
 
+// A choice is committed only on submit. Never show the previous map under a new label.
+let sheet=null;
+function hasInk(){return !!(sheet?.ready&&window.makeSketch)}
+function choosePaper(){
+ const ref=address.ref,key=ref.join(',');
+ if(sheet?.key===key&&(sheet.ready||!sheet.done))return;
+ sheet?.controller.abort();press?.dispose();press=paperLayer=null;paperConfig='';
+ const local=address.city==='成都市'&&address.names[2]==='武侯区';
+ const current=sheet={key,local,ready:local,done:local,parts:[],controller:new AbortController(),revision:0};
+ const names=[address.city,address.names[2]].filter(Boolean);
+ const label=[...new Set(names)].join(' · ');
+ const credit=get('inkPlace');
+ get('networkCredit').hidden=local;
+ const update=()=>{
+  if(current!==sheet)return;
+  credit.textContent=label+' · '+(current.ready?'路网示意':current.done?'路网暂缺，模拟扫描':'路网载入中');
+ };
+ update();
+ if(local)return;
+ const start=()=>{
+  if(current!==sheet)return;
+  if(!window.cityInk){current.done=true;update();return}
+  window.cityInk.load(ref,current.controller.signal,(tile,paths)=>{
+   if(current!==sheet)return;
+   current.parts.push({...tile,...paths});current.parts.sort((a,b)=>a.z-b.z);
+   current.revision++;
+   if(paths.n&&Math.abs(tile.left+tile.meters/2)<=tile.meters/2&&Math.abs(tile.top+tile.meters/2)<=tile.meters/2){
+    current.ready=true;update()
+   }
+  }).catch(()=>{}).finally(()=>{current.done=true;update()})
+ };
+ if(window.cityInk)start();else loadGrid(start)
+}
+let gridPending;
+function loadGrid(done){
+ if(!gridPending)gridPending=new Promise(resolve=>{
+   const js=document.createElement('script');
+   js.src='assets/atlas.js?v=86af150811';
+   js.onload=resolve;js.onerror=()=>{gridPending=null;resolve()};
+   document.head.appendChild(js)
+ });
+ gridPending.then(done)
+}
+
 // Shared camera: delay the approach while the surface changes. Both globes
 // use exactly the same camera pose. Keep the night flight's original end.
 let windPhase=0, paperAmount=0;
@@ -1242,21 +1286,23 @@ function proof(){
  // Use the displayed district reference within the detailed local atlas.
  const [lng,lat]=address.ref;
  const x=(lng-104.05593)*95770,y=(30.62960-lat)*111195;
- const inAtlas=Math.abs(x)<1200&&Math.abs(y)<1200;
+ const inAtlas=sheet.local;
  const key=[w,h,r,lng,lat].join(':');
  if(paperConfig!==key){
    if(!paperLayer)paperLayer=document.createElement('canvas');
    if(press)press.dispose();
    paperLayer.width=w;paperLayer.height=h;
-   press=window.makeSketch(paperLayer,500*Math.min(W,H*1.04)/r,inAtlas?x:0,inAtlas?y:0);
+   press=window.makeSketch(paperLayer,500*Math.min(W,H*1.04)/r,inAtlas?x:0,inAtlas?y:0,inAtlas?null:sheet);
    paperConfig=key;prevZoom=-2
  }
 }
-function printPaper(z){if(!window.makeSketch)return;
+function printPaper(z){
+ if(!hasInk())return;
  proof();
  if(z!==prevZoom){press.draw(z);prevZoom=z}
 }
-function underScan(time,x,y,r){if(!window.makeSketch){paperAmount=0;return}
+function underScan(time,x,y,r){
+ if(!hasInk()){paperAmount=0;return}
  paperAmount=ease((time-.065)/.31);
  if(paperAmount<=0)return;
  const z=cl((time-.279)/.721);
@@ -1284,7 +1330,8 @@ function inkColor(night,day){
  const n=parseInt(night.slice(1),16),p=parseInt(day.slice(1),16),k=ease((paperAmount-.47)/.42);
  return 'rgb('+[16,8,0].map(i=>Math.round(mix(n>>i&255,p>>i&255,k))).join(',')+')'
 }
-function fixShop(x,y,r){if(!window.makeSketch)return;
+function fixShop(x,y,r){
+ if(!hasInk())return;
  const f=ease((t-.775)/.19);
  if(!f)return;
  ctx.save();ctx.translate(x,y);
@@ -1799,7 +1846,7 @@ function refreshShop(){
  const name=shopName;
  get('place').lastElementChild.textContent=name;
  document.querySelector('#show .toolbar span').textContent=name+' · 模拟演示';
- get('summary').textContent=name+'，模拟扫描共 28 位意向客户';
+ get('summary').textContent=name+'，模拟扫描';
  const shortName=Array.from(shopName).slice(0,10).join('')+(Array.from(shopName).length>10?'…':'');
  get('home').querySelector('span').textContent=shortName+(innerWidth<610?'':' · '+address.city+' · '+(address.names[2]||address.names[0]));
  get('home').title='设置门店名称和位置'
@@ -1831,11 +1878,51 @@ function meteor(){
 }
 const C=['#ffd285','#ffbc93','#b4e8eb','#c6d6f9'];
 const labels=['明确预约','咨询档期','询问价格','初步了解'];
-const contacts=Array.from({length:28},(_,i)=>{
- const j=i*11%28;let level=j<3?0:j<8?1:j<16?2:3;
- const phi=(i%14+.39+(.38*(i>=14))+.13*Math.sin(i*12.7))/14*tau,dist=.27+(.62*((i*17)%29)/29);
- return {phi,dist,level,idx:j-[0,3,8,16][level],at:(Math.floor(i/14)+phi/tau)*3};
-});
+// Sample a total uniformly without repeating the preceding scan. Keep the original
+// proportions and reserve space for a historical lead arriving out of order.
+function splitLeads(n){
+ const choices=[];
+ for(let s=2;s<=Math.ceil(n*.12);s++)
+ for(let a=s+1;a<=Math.ceil(n*.21);a++)
+ for(let b=a+2;b<=Math.ceil(n*.31);b++){
+  const c=n-s-a-b;
+  if(c>=b+2 && c<=Math.ceil(n*.46)){
+   const v=[s,a,b,c];
+   const penalty=v.reduce((sum,k,i)=>sum+(k-n*[3,5,8,12][i]/28)**2,0);
+   choices.push({v,penalty})
+  }
+ }
+ choices.sort((a,b)=>a.penalty-b.penalty);
+ const possible=choices.filter(c=>c.penalty<=choices[0].penalty+2.6);
+ return possible[Math.floor(Math.random()*possible.length)].v
+}
+const contacts=[],scanGrades=tiers.map(t=>t[2]);
+let baseN=0,previousN=0;
+try{previousN=Number(sessionStorage.getItem('radar:lastScan'))||0}catch{}
+function nextRound(){
+ let n=17+Math.floor(Math.random()*(previousN>=17&&previousN<=45?28:29));
+ if(previousN>=17&&n>=previousN)n++;
+ previousN=baseN=n;
+ try{sessionStorage.setItem('radar:lastScan',String(n))}catch{}
+ const slots=[];
+ splitLeads(n).forEach((v,i)=>{
+  tiers[i][2]=scanGrades[i]=v;
+  for(let j=0;j<v;j++)slots.push({level:i,idx:j})
+ });
+ for(let i=n-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]
+ }
+ contacts.length=0;
+ const half=Math.ceil(n/2);
+ slots.forEach((p,i)=>{
+  const pass=i>=half?1:0,denom=pass?n-half:half;
+  const f=(i-pass*half+.28+pass*.42+.095*Math.sin(i*12.7))/denom;
+  contacts.push({...p,index:i,phi:f*tau,dist:.22+.68*((i*.61803398875+n*.19)%1),at:(pass+f)*3})
+ });
+ displayed=-1;
+ gradeLink.detach();gradeLink=createRadarLink(addLead,Object.fromEntries(tiers.map(([k,,v])=>[k,v])));
+ space.resetRound();
+}
 let selected=-1,buttons=[],displayed=-1,gauge;
 function chooseTier(i){space.select(i)}
 function layoutPanel(){
@@ -1901,7 +1988,7 @@ function scanScene(){
  let k=ease(secs/.51),hits=contacts.filter(p=>p.at<=elapsed),n=hits.length,last=hits[hits.length-1],hitAge=last?elapsed-last.at:1;
  get('tally').textContent=n;
  if(n!==displayed){displayed=n;if(n&&score&&!muted)score.echo(mixer.currentTime,n)}
- if(engine&&(t<.396||!window.makeSketch))engine(t);underScan(t,x,y,r);sonar(x,y,secs);
+ if(engine&&(t<.396||!hasInk()))engine(t);underScan(t,x,y,r);sonar(x,y,secs);
  ctx.save();ctx.globalCompositeOperation=paperAmount>.32?'source-over':'lighter';
  instrument(x,y,r,k,turn);ctx.restore();
  ctx.save();let count=0;
@@ -2165,7 +2252,7 @@ let seed=5999;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/42949
 const colors=['#ffd285','#ffbc93','#b4e8eb','#c6d6f9'];
 const tiers=['S','A','B','C'],names=['明确预约','咨询档期','询问价格','初步了解'];
 const lines=['“想约明天下午两点，给我家比熊洗澡。”','“周六还有给猫洗澡的空档吗？”','“十斤的短毛猫，洗一次多少钱？”','“你们店可以给猫做护理吗？”'];
-const initial=[3,5,8,12],counts=initial.slice(),showing=initial.slice(),flash=[-20,-20,-20,-20];
+const initial=scanGrades.slice(),counts=initial.slice(),showing=initial.slice(),flash=[-20,-20,-20,-20];
 let focus=-1;
 const spheres=tiers.map((v,i)=>{
  const b=document.createElement('button');b.className='planet';b.style.setProperty('--tone',colors[i]);
@@ -2185,6 +2272,7 @@ function select(i){
 $('resume').onclick=()=>select(-1);$('next').onclick=()=>select(0);
 document.addEventListener('keydown',e=>{if(page===3&&!drawer.open&&!show.open&&e.key==='Escape')select(-1)});
 function update(){
+ $('next').firstChild.nodeValue='先回 '+counts[0]+' 条明确预约 ';
  $('total').textContent=counts.reduce((a,b)=>a+b,0);spheres.forEach((b,i)=>{
  b.querySelector('.count span').textContent=counts[i];b.setAttribute('aria-label',tiers[i]+'级 '+names[i]+' '+counts[i]+' 条，查看模拟咨询')});
  if(focus!==-1)select(focus)
@@ -2278,7 +2366,7 @@ function size(){
  positions=(mobile?[[.472,.267],[.244,.445],[.726,.493],[.365,.721]]:[[.211,.458],[.365,.59],[.568,.421],[.818,.526]]).map(([x,y])=>[mobile?x*sw+left:x*w,y*h]);
  if(!mobile&&w/h<1.38){positions[2][0]=w*.56;positions[3][0]=w*.812}
  $('star').style.cssText='left:'+sun[0]+'px;top:'+sun[1]+'px;--sun:'+Math.max(13,unit*.63)+'px';
- spheres.forEach((b,i)=>b.style.setProperty('--u',Math.max(14,unit*[.55,.605,.66,.704][i])+'px'));
+ scaleRound();
  buildSky()
 }
 function sunlit(x,y,t){
@@ -2332,7 +2420,7 @@ function draw(i,x,y,t){
    const big=f<1&&j===counts[i]-1;
    if(entrance<1.52 && j<initial[i]){
      const p=bySlot[i][j];
-     const mixTo=ease((entrance-.018*p.index)/.93);
+     const mixTo=ease((entrance-.49*p.index/Math.max(1,baseN-1))/.93);
      if(mixTo<1){
        const [sx,sy]=locator(p);
        const u0=lerp(sx-x,u,mixTo),v0=lerp(sy-y,v,mixTo)-Math.sin(pi*mixTo)*h*.09;
@@ -2348,7 +2436,24 @@ function draw(i,x,y,t){
 // Drive the approved orbits and the sky from the existing scene clock.
 let lastScan,nebula,worker,workerURL,entrance=10,queued=false;
 const bySlot=initial.map(()=>[]);
-contacts.forEach((p,index)=>bySlot[p.level][p.idx]={...p,index});
+function resetRound(){
+ initial.splice(0,4,...scanGrades);
+ bySlot.forEach(a=>a.length=0);
+ contacts.forEach(p=>bySlot[p.level][p.idx]=p);
+ initial.forEach((v,i)=>{counts[i]=showing[i]=v;flash[i]=-20});
+ scaleRound();update()
+}
+function scaleRound(){
+ if(!w||!h)return;
+ const nominal=mobile?Math.min(w*.0785,h*.0359):Math.min(w*.0339,h*.0615);
+ // Same scale for all four areas, reserving space for historical additions.
+ const factor=Math.min(Math.sqrt(28/Math.max(17,baseN||28)),...initial.map((v,i)=>Math.sqrt([3,6,9,14][i]/(v+[0,1,1,2][i]))));
+ unit=nominal*factor;
+ spheres.forEach((b,i)=>{
+  const maxText=unit*Math.sqrt(initial[i])*.333;
+  b.style.setProperty('--u',Math.min(maxText,Math.max(14,nominal*[.55,.605,.66,.704][i]))+'px')
+ })
+}
 const home=$('home'),prev=$('prev'),homeParent=home.parentNode,prevParent=prev.parentNode;
 const homeAfter=home.nextSibling,prevAfter=prev.nextSibling;
 function buildSky(){
@@ -2429,8 +2534,8 @@ function render(age){
  if(homecoming&&elapsed>1.58+.52*(sessionHits.length-homecoming.prior-1))homecoming=null;
  if(next.some((v,i)=>v!==counts[i])){
   next.forEach((v,i)=>counts[i]=v);update();
-  const extra=next.reduce((a,b)=>a+b,0)-28;
-  $('hint').textContent=extra?'模拟 28 条 · 历史样本 +'+extra+' 条':'点选星球，查看各档模拟咨询'
+  const extra=next.reduce((a,b)=>a+b,0)-baseN;
+  $('hint').textContent=extra?'模拟 '+baseN+' 条 · 历史样本 +'+extra+' 条':'点选星球，查看各档模拟咨询'
  }
  live.forEach(([x,y],i)=>track(x,y,i));sunlit(...sun,t);
  live.forEach(([x,y],i)=>{
@@ -2448,7 +2553,7 @@ function render(age){
  }
  if(age<.5||$('report').style.getPropertyValue('--enter')!=='1')$('report').style.setProperty('--enter',String(ease(entrance/.39)))
 }
-return {spheres,select,prepare,fit,switchPage,render}
+return {spheres,select,prepare,fit,switchPage,render,resetRound}
 
 })();
 buttons=space.spheres;
@@ -2491,6 +2596,8 @@ get('home').onclick=()=>{startMap();get('shopInput').value=shopName;fill(0,addre
 get('locationForm').onsubmit=e=>{e.preventDefault();shopName=get('shopInput').value.trim().replace(/\s+/g,' ')||defaultShop;get('shopInput').value=shopName;assignPosition();closeSheet(drawer);go(4)};
 function go(n){
  windPhase=paperAmount=0;
+ if(n===4||n===1||n===2)choosePaper();
+ if(n===2)nextRound();
  if(n===4&&!reduced)setTimeout(()=>{if(page===4)window.radarWind.prepare()},180);
  if(n===1||n===2)loadPaper();if(n===1)setTimeout(()=>{if(page===1)printPaper(0)},250);
  if(n===3||n===0){if(press)press.dispose();paperConfig='';press=null;paperLayer=null}
@@ -2623,7 +2730,7 @@ window.radarCity={async setBackdrop({skyline,district,label}){
 
 
 // The two local clips share a single session, so seeking, switching or reopening is idempotent.
-const sourceFilms=[get('keywordFilm'),get('accountFilm')],baseN=contacts.length;
+const sourceFilms=[get('keywordFilm'),get('accountFilm')];
 let currentFilm=null,currentMode=0,sessionHits=[],homecoming=null,initialHits=0;
 const linkedDigits=tiers.map(([id],i)=>{
  const div=document.createElement('div');
@@ -2631,7 +2738,7 @@ const linkedDigits=tiers.map(([id],i)=>{
  const label=document.createElement('span'),value=document.createElement('b');
  label.textContent=id+'级';div.append(label,value);get('linkedTiers').append(div);return value
 });
-const gradeLink=createRadarLink(addLead,Object.fromEntries(tiers.map(([tier,,n])=>[tier,n])));
+let gradeLink=createRadarLink(addLead,Object.fromEntries(tiers.map(([tier,,n])=>[tier,n])));
 function litCount(el){
  if(!reduced)el.animate?.([{transform:'translateY(-.2em) rotateX(-62deg)',opacity:.58},{transform:'translateY(.045em) rotateX(12deg)',opacity:1,offset:.68},{transform:'none'}],{duration:370,easing:'ease-out'})
 }

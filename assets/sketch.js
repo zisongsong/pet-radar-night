@@ -59,8 +59,8 @@ function readAtlas(){
   }
   return result;
 }
-window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targetY=0){
-  const layers=library||(library=readAtlas());
+window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targetY=0, atlas=null){
+  const layers=atlas?null:library||(library=readAtlas());
   const ctx=canvas.getContext('2d');
   const buffers=[0,1].map(()=>({canvas:document.createElement('canvas'),level:-1}));
   let w=0,h=0,span,ratio,unit,levels,over,short;
@@ -68,6 +68,10 @@ window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targ
     w=canvas.width;h=canvas.height;short=Math.min(w,h);
     // Keep the ring roads legible in portrait, preserve distant satellite towns in landscape.
     span=Math.min(67302,148000*short/Math.max(w,h),w<h?39600:67302);
+    if(atlas){
+      const unitM=atlas.parts[0].meters*2**(atlas.parts[0].z-10);
+      span=Math.min(span,unitM*1.95*short/Math.max(w,h));
+    }
     ratio=span/END_SPAN;
     levels=Math.max(7,Math.ceil(Math.log(ratio)/Math.log(1.38)));
     unit=Math.max(.64,Math.min(2.4, Math.pow(short/1146,.68)));
@@ -82,11 +86,13 @@ window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targ
     // Project the same world coordinates continuously for the entire shot.
     const scale=short/span*Math.pow(ratio,z);
     const a=(short/scale-END_SPAN)/(span-END_SPAN);
+    if(atlas)return {x:0,y:0,scale};
     return {x:targetX*(1-a)-1165*a,y:targetY*(1-a)+2372*a,scale};
   }
   function plate(index){
     const buf=buffers[index&1];
-    if(buf.level===index)return buf;
+    if(buf.level===index&&buf.revision===atlas?.revision)return buf;
+    buf.revision=atlas?.revision;
     const z=index/(levels+.5),m=camera(z),im=buf.canvas;
     const g=im.getContext('2d',{alpha:false});
     const sx=m.scale*im.width/w,sy=m.scale*im.height/h;
@@ -96,6 +102,11 @@ window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targ
     g.fillRect(0,0,im.width,im.height);
     g.setTransform(sx,0,0,sy,im.width*.5-sx*m.x,im.height*.5-sy*m.y);
     g.lineCap='round';g.lineJoin='round';g.strokeStyle='#1e1d21';
+    if(atlas){
+      window.cityInk.draw(g,atlas,sx,left,top,right,bottom,unit*im.width/w,z);
+      buf.camera=m;buf.level=index;
+      return buf;
+    }
     function ink(id,width,alpha){
       if(alpha<.002)return;
       g.lineWidth=width*unit*(1+.085*(1-z))/m.scale;
