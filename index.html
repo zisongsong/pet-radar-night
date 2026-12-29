@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta name="night-build" content="city-pull-3"><meta charset="UTF-8"><link rel="icon" href="data:,"><title>宠业获客雷达 · 夜航</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{font:16px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#020b18;color:#fff7e9;--a:#ffdb9c;--e:4.4vw;--gold:#f6d198;--border:#a9caff33;user-select:none}
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="night-build" content="opening-replay-4"><meta charset="UTF-8"><link rel="icon" href="data:,"><title>宠业获客雷达 · 夜航</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{font:16px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#020b18;color:#fff7e9;--a:#ffdb9c;--e:4.4vw;--gold:#f6d198;--border:#a9caff33;user-select:none}
 button{font:inherit;padding:0;color:inherit;cursor:pointer;background:none;border:none;touch-action:manipulation;transition:transform .24s,color .24s,box-shadow .24s}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:5px}button:hover{color:var(--a)}button:active{transform:scale(.965)}[hidden]{display:none!important}
 #city,#veil,#stars,#city>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #city{background:radial-gradient(ellipse at 50% 30%,#10233b,#030d1d 57%,#020611)}
@@ -392,6 +392,13 @@ body{position:fixed;inset:0}
 body.cityLoop[data-page="0"]:not(.customSkyline) #city #skylineLoop{opacity:1}
 body.cityLoop[data-page="0"] #city #nightfilm{opacity:0}
 @media(pointer:coarse),(max-width:900px){body{height:100dvh}}
+</style><style>
+#replay{display:none;margin-left:auto;align-items:center;justify-content:center;gap:.5em;letter-spacing:.08em;color:#fff1d8;font-size:clamp(12px,1vw,16px);min-height:44px;padding:0 9px;margin-right:-9px;text-shadow:0 1px 6px #000,0 1px 12px #020b18}
+[data-page="0"] #replay{display:inline-flex}
+[data-page="0"] footer{bottom:max(calc(3.3dvh - 12px),env(safe-area-inset-bottom),4px)}
+#replay svg{pointer-events:none;color:#ffdb9c;filter:drop-shadow(0 1px 4px #000)}
+#replay:hover{color:#ffdb9c}
+@media(max-height:540px) and (orientation:landscape){[data-page="0"] footer{bottom:0}}
 </style></head>
 <body data-page="0"><div id="bootHint" role="status"></div><script>
 // Remember the first press even if the HTML parser is still reading media.
@@ -446,7 +453,7 @@ window.radarSlow=setTimeout(()=>{
 </article>
 </main>
 <div id="mapCredit"><span id="inkPlace"></span><br><span id="networkCredit" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
-<footer><button id="prev" hidden>‹　返回</button><span id="tip">拖动旋转 · 滚轮缩放</span><button id="repeat" hidden>重播定位 ↻</button></footer>
+<footer><button id="prev" hidden>‹　返回</button><span id="tip">拖动旋转 · 滚轮缩放</span><button id="repeat" hidden>重播定位 ↻</button><button id="replay" type="button" aria-label="重播开场粒子汇聚" title="重播开场粒子汇聚"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10a8.65 8.65 0 1 1 1.55 7M3.4 4.5V10H9"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>重播开场</button></footer>
 <noscript>请在浏览器中开启 JavaScript 后查看互动演示。</noscript>
 <dialog id="show">
 <div class="toolbar"><button id="leave">‹ 返回看板</button><div id="tabs"><button id="keys">关键词获客</button><button id="accounts">对标账号获客</button></div><span>演示门店 · 模拟演示</span></div><div id="video"><button type="button" id="clipNotice" hidden aria-live="polite"></button>
@@ -560,7 +567,7 @@ function loadPaper(){
  if(!loadPaper.started){
   loadPaper.started=true;
   const el=document.createElement('script');el.async=true;
-  el.src='assets/sketch.js?v=105731a13e';el.fetchPriority='low';
+  el.src='assets/sketch.js?v=266c7f68bd';el.fetchPriority='low';
   el.onerror=()=>{loadPaper.started=false};document.head.appendChild(el)
  }
 }
@@ -1241,6 +1248,11 @@ function choosePaper(){
  sheet?.controller.abort();press?.dispose();press=paperLayer=null;paperConfig='';
  const local=address.city==='成都市'&&address.names[2]==='武侯区';
  const current=sheet={key,local,ready:local,done:local,parts:[],controller:new AbortController(),revision:0};
+ const province=areas.find(a=>a[0]===address.names[0]);
+ const center=province?.[2].find(c=>c[0]===address.names[1])?.[1]||province?.[1]||ref;
+ const rad=Math.PI/180,R=6378137*Math.cos(ref[1]*rad);
+ const merc=lat=>Math.asinh(Math.tan(lat*rad));
+ current.center=[(center[0]-ref[0])*rad*R,(merc(ref[1])-merc(center[1]))*R];
  const names=[address.city,address.names[2]].filter(Boolean);
  const label=[...new Set(names)].join(' · ');
  const credit=get('inkPlace');
@@ -1261,7 +1273,7 @@ function choosePaper(){
    if(paths.n&&Math.abs(tile.left+tile.meters/2)<=tile.meters/2&&Math.abs(tile.top+tile.meters/2)<=tile.meters/2){
     current.ready=true;update()
    }
-  }).catch(()=>{}).finally(()=>{current.done=true;update()})
+  },current.center).catch(()=>{}).finally(()=>{current.done=true;update()})
  };
  if(window.cityInk)start();else loadGrid(start)
 }
@@ -1269,7 +1281,7 @@ let gridPending;
 function loadGrid(done){
  if(!gridPending)gridPending=new Promise(resolve=>{
    const js=document.createElement('script');
-   js.src='assets/atlas.js?v=86af150811';
+   js.src='assets/atlas.js?v=0765ad1376';
    js.onload=resolve;js.onerror=()=>{gridPending=null;resolve()};
    document.head.appendChild(js)
  });
@@ -1289,7 +1301,7 @@ function flightClock(sec){
  windPhase=ease((sec-1.25)/1.04)*(1-ease((sec-5.58)/.85));
  return cl((sec-stretch*easeRamp/(1-a))/9.4)
 }
-let paperLayer,press,paperConfig='',prevZoom=-2;
+let paperLayer,press,paperConfig='',prevZoom=-2,prevRevision=-1;
 function proof(){
  const d=Math.min(2,devicePixelRatio||1,2100/Math.max(W,H));
  const w=Math.round(W*d),h=Math.round(H*d*1.04),r=gauge.trackR;
@@ -1309,14 +1321,14 @@ function proof(){
 function printPaper(z){
  if(!hasInk())return;
  proof();
- if(z!==prevZoom){press.draw(z);prevZoom=z}
+ if(z!==prevZoom||prevRevision!==sheet.revision){press.draw(z);prevZoom=z;prevRevision=sheet.revision}
 }
 function underScan(time,x,y,r){
  if(!hasInk()){paperAmount=0;return}
- paperAmount=ease((time-.065)/.31);
+ paperAmount=ease((time-.045)/.145);
  if(paperAmount<=0)return;
- const z=cl((time-.279)/.721);
- printPaper(.28*z+.72*ease(z));
+ const z=cl((time-.315)/.67);
+ printPaper(.18*z+.82*ease(z));
  ctx.save();ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=paperAmount;
  ctx.drawImage(paperLayer,0,y-H*.52,W,H*1.04);
@@ -1331,6 +1343,7 @@ function underScan(time,x,y,r){
  [[0,.89],[.08,.71],[.19,0],[.80,0],[.94,.78],[1,.9]]);
  if(!small)shade(0,0,W,0,[[0,.87],[.12,.7],[.29,0],[.71,0],[.88,.7],[1,.87]]);
  const jade=ctx.createRadialGradient(x,y,0,x,y,r);
+ ctx.globalAlpha=paperAmount*(.23+.77*ease((time-.33)/.38));
  jade.addColorStop(0,'#fff8e590');jade.addColorStop(.48,'#dcfce833');jade.addColorStop(.92,'#07906b19');jade.addColorStop(1,'#04886a44');
  ctx.fillStyle=jade;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
  ctx.restore()
@@ -1565,8 +1578,8 @@ if(!offset)voice(at,136,51,1.61,.127,0,.036);
   }
   if(n===2){
    if(!offset)air(at,1800,234,.69,.163,.12);
-   for(let j=0;j<(short?2:6);j++){
-    const hit=.14+j*.87;
+   for(let j=0;j<(short?2:10);j++){
+    const hit=.14+j*(short?.87:1.12);
     if(hit<offset)continue;
     const t=at+hit;
     voice(t,178,52,.9,.135,0,.023);
@@ -1677,7 +1690,7 @@ function tone(a,b,duration,amp,after=0){
  if(muted||!score||document.hidden)return;
  score.voice(mixer.currentTime+after,a,b,duration,amp)
 }
-// Mobile starts with the same track's short first phrase in the HTML.
+// The embedded opening plays while both devices load the full track.
 const soundButton='#audio,#locationSound,#movieSound';
 let pendingTouch=null;
 const loadingTracks=new Set();
@@ -1699,9 +1712,9 @@ function startBed(buffer,intro){
  document.body.dataset.bgm=intro?'intro':'ready'
 }
 function prepareAudio(){
- if(!mixer||!get('musicTrack')||muted||document.hidden)return;
+ if(!mixer||muted||document.hidden)return;
  const ctx=mixer;
- if(compactView&&!loadingTracks.has('phrase')){
+ if(!loadingTracks.has('phrase')){
   loadingTracks.add('phrase');
   const data=Uint8Array.from(atob(openingSound),ch=>ch.charCodeAt(0));
   ctx.decodeAudioData(data.buffer).then(b=>{if(ctx===mixer)startBed(b,true)}).catch(()=>{})
@@ -1719,12 +1732,13 @@ function prepareAudio(){
    if(attempt<2)setTimeout(()=>load(id,attempt+1),650*(attempt+1))
   })
  }
- load('musicTrack');load('diveTrack')
+ if(get('musicTrack')&&get('diveTrack')){load('musicTrack');load('diveTrack')}
 }
 function beginSound(){
  paintSound();
  if(muted||document.hidden||!mixer||mixer.state!=='running')return;
  if(!hasBegun){
+  radarSession(true);window.radarSessionStarted=true;
   hasBegun=true;master.gain.setTargetAtTime(radarGain,mixer.currentTime,.011);
   cueScene(page)
  }
@@ -1793,6 +1807,7 @@ function setupSound(){
  });
  addEventListener('pagehide',silence);
  addEventListener('pageshow',wakeSound);
+ addEventListener('focus',()=>{if(!muted&&mixer?.state!=='running')wakeSound()});
  drawer.addEventListener('close',()=>{lowerBed();if(!muted&&page===4&&!diving)cueScene(4)});
  addEventListener('muffin-mew',()=>{if(!muted&&!document.hidden){if(!mew.src)mew.src='assets/mew.wav';mew.currentTime=0;mew.play().catch(()=>{})}});
  wakeSound();
@@ -2040,11 +2055,11 @@ function locator(p){
  return [W*.5+Math.sin(p.phi)*r,H*.514-Math.cos(p.phi)*r]
 }
 function scanScene(){
- let secs=t*6.75,elapsed=Math.max(0,secs-.47),turn=elapsed/3,x=W*.5,y=H*.514,r=gauge.trackR;
+ let clock=t*sweepSeconds,secs=t*6.75,elapsed=Math.max(0,secs-.47),turn=elapsed/3,x=W*.5,y=H*.514,r=gauge.trackR;
  let k=ease(secs/.51),hits=contacts.filter(p=>p.at<=elapsed),n=hits.length,last=hits[hits.length-1],hitAge=last?elapsed-last.at:1;
  get('tally').textContent=n;
  if(n!==displayed){displayed=n;if(n&&score&&!muted)score.echo(mixer.currentTime,n)}
- if(engine&&(t<.396||!hasInk()))engine(t);underScan(t,x,y,r);sonar(x,y,secs);
+ if(engine&&(t<.21||!hasInk()))engine(t);underScan(t,x,y,r);sonar(x,y,secs);
  ctx.save();ctx.globalCompositeOperation=paperAmount>.32?'source-over':'lighter';
  instrument(x,y,r,k,turn);ctx.restore();
  ctx.save();let count=0;
@@ -2067,11 +2082,11 @@ function scanScene(){
  label(name,X,Y,fs,key,1,align);label(value,X,Y+fs*1.95,f,clr,1,align)
  }
  block('RANGE   /   半径','500 m',a,b,'left');
- block('SWEEP   /   转速','20 RPM',a,b+fs*4.6,'left');
+ block('SWEEP   /   转速',Math.round(135/sweepSeconds)+' RPM',a,b+fs*4.6,'left');
  label('意向客户   /   位',m,b,fs,hi,1,'right');
  let sz=Math.min(W*.133,H*(small?.064:.104));
  if(reduced||stageTime<sweepSeconds+readHold)rolling(pad(n),m-sz*.62,b+sz*.86,sz,hi,hitAge/.125,pad(Math.max(n-1,0)));
- label('T + 00:'+pad(Math.floor(secs))+'.'+pad(Math.floor((secs%1)*100)),m,b+sz*1.62,fs,key,1,'right');
+ label('T + 00:'+pad(Math.floor(clock))+'.'+pad(Math.floor((clock%1)*100)),m,b+sz*1.62,fs,key,1,'right');
  block('BRG   /   方位',pad(Math.floor(turn*360)%360,3)+'°',a,low,'left');
  block('ECHO   /   回波',last?'T'+pad(n)+'  '+Math.round(last.dist*500)+'m':'—',m,low,'right');
  if(!small&&W>800){
@@ -2850,7 +2865,7 @@ function decodeGeo(target){
 
  // Percent follows the same animation clock as the map / beam. Keep the final
  // frame on screen briefly before the next scene. No timer or hit-count estimate.
-const flySeconds=9.4+stretch, sweepSeconds=reduced?1.6:6.75, readHold=.44;
+const flySeconds=9.4+stretch, sweepSeconds=reduced?1.6:11.25, readHold=.44;
 const meter=get('meter'),digits=get('meterDigits'),meterLabel=get('meterLabel');
 function meterStart(n){
  if(n!==4&&n!==2)return;
@@ -2870,6 +2885,7 @@ get('dismiss').onclick=()=>closeSheet(drawer);
 get('home').onclick=()=>{startMap();get('shopInput').value=shopName;fill(0,address.names);openSheet(drawer);lowerBed(true);if(page===4)haltScore()};
 get('locationForm').onsubmit=e=>{e.preventDefault();shopName=get('shopInput').value.trim().replace(/\s+/g,' ')||defaultShop;get('shopInput').value=shopName;assignPosition();closeSheet(drawer);go(4)};
 function go(n){
+ cancelReplay();manualRise=false;
  windPhase=paperAmount=0;
  if(n===4||n===1||n===2)choosePaper();
  if(n===2)nextRound();
@@ -2908,6 +2924,40 @@ c.onpointermove=e=>{
 };
 c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{held.delete(e.pointerId);if(performance.now()-lastMove>100)spin=0;zoom0=0};c.onpointerleave=()=>{aim=alt=0};
 
+// Reuse the first scene clock. Keep the viewport, live skyline, audio and choices.
+const replay=get('replay');
+let candidate=null,manualRise=false;
+function replayOpening(explicit){
+ if(page!==0||show.open||drawer.open||held.size||document.hidden)return;
+ if(reduced&&!explicit)return;
+ spin=0;stageTime=0;rise=0;manualRise=true;
+ surface.style.opacity=0;
+ const icon=replay.querySelector('svg');
+ if(!reduced&&icon.animate){
+  for(const a of icon.getAnimations())a.cancel();
+  icon.animate([{transform:'rotate(-25deg)'},{transform:'rotate(-385deg)'}],{duration:670,easing:'cubic-bezier(.22,.68,.28,1)'})
+ }
+}
+replay.onclick=()=>replayOpening(true);
+function cancelReplay(){candidate=null}
+c.addEventListener('pointerdown',e=>{
+ if(page!==0||e.button!==0||!e.isPrimary||held.size!==1||e.ctrlKey||e.altKey||e.metaKey){cancelReplay();return}
+ candidate={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,slop:e.pointerType==='mouse'?5:10}
+});
+function checkTap(e){
+ const q=candidate;
+ if(!q||q.id!==e.pointerId||Math.hypot(e.clientX-q.x,e.clientY-q.y)>q.slop||e.timeStamp-q.at>480)cancelReplay()
+}
+c.addEventListener('pointermove',checkTap);
+c.addEventListener('pointerup',e=>{
+ checkTap(e);
+ if(candidate&&e.button===0)replayOpening(false);
+ cancelReplay()
+});
+for(const type of ['pointercancel','lostpointercapture','wheel','contextmenu'])c.addEventListener(type,cancelReplay);
+addEventListener('blur',cancelReplay);
+addEventListener('pointerdown',e=>{if(e.target!==c||!e.isPrimary)cancelReplay()},{capture:true,passive:true});
+
 let last=performance.now();
 function frame(ms){
  requestAnimationFrame(frame);let dt=Math.max(0,Math.min(.115,(ms-last)/1000));last=ms;if(document.hidden||show.open||drawer.open)return;
@@ -2923,7 +2973,7 @@ function frame(ms){
  stage.clearRect(0,0,W,H);
  astro(W*.5+ax*W*.02,H*(small?.369:.334)+ay*H*.018,r,2.735-(angle-.46)*.53-ax*.44,.31+tilt*.35+ay*.24)
  }
- rise=reduced?1:cl(stageTime/2.65);paintGlobe(1)
+ rise=reduced&&!manualRise?1:cl(stageTime/2.65);if(rise===1)manualRise=false;paintGlobe(1)
  }else if(page===4){
  let z=cl(stageTime/flySeconds);
  

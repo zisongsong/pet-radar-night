@@ -63,14 +63,20 @@ window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targ
   const layers=atlas?null:library||(library=readAtlas());
   const ctx=canvas.getContext('2d');
   const buffers=[0,1].map(()=>({canvas:document.createElement('canvas'),level:-1}));
-  let w=0,h=0,span,ratio,unit,levels,over,short;
+  let w=0,h=0,span,originX,originY,ratio,unit,levels,over,short;
   function resize(){
     w=canvas.width;h=canvas.height;short=Math.min(w,h);
     // Keep the ring roads legible in portrait, preserve distant satellite towns in landscape.
-    span=Math.min(67302,148000*short/Math.max(w,h),w<h?39600:67302);
+    // Begin on the city's core, then approach the same district as Earth Zoom.
+    const aspect=Math.max(w,h)/short;
+    span=Math.min(w<h?75500:97000,166000/aspect);
+    originX=939;originY=-3320;
     if(atlas){
-      const unitM=atlas.parts[0].meters*2**(atlas.parts[0].z-10);
-      span=Math.min(span,unitM*1.95*short/Math.max(w,h));
+      const [dx,dy]=atlas.center;
+      const extent=Math.max(Math.abs(dx)*short/w,Math.abs(dy)*short/h);
+      span=Math.max(span,extent*2.85);
+      const f=Math.min(1,.35*span/Math.max(extent,1));
+      originX=dx*f;originY=dy*f;
     }
     ratio=span/END_SPAN;
     levels=Math.max(7,Math.ceil(Math.log(ratio)/Math.log(1.38)));
@@ -86,8 +92,7 @@ window.makeSketch=function makeSketch(canvas, END_SPAN=1000/.34, targetX=0, targ
     // Project the same world coordinates continuously for the entire shot.
     const scale=short/span*Math.pow(ratio,z);
     const a=(short/scale-END_SPAN)/(span-END_SPAN);
-    if(atlas)return {x:0,y:0,scale};
-    return {x:targetX*(1-a)-1165*a,y:targetY*(1-a)+2372*a,scale};
+    return {x:targetX*(1-a)+originX*a,y:targetY*(1-a)+originY*a,scale};
   }
   function plate(index){
     const buf=buffers[index&1];
