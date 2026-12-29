@@ -3282,7 +3282,7 @@ function go(n){
  if(n===1||n===2)loadPaper();if(n===1)setTimeout(()=>{if(page===1)printPaper(0)},250);
  if(n===3||n===0){if(press)press.dispose();paperConfig='';press=null;paperLayer=null}
  if(n!==4)window.radarWind.dispose();
- if(n===1||n===2||n===4&&!compactView)scheduleClips(n);
+ if(n===4||n===1||n===2)scheduleClips(n);
  if(n===4||n===1)startMap();
  if(n===1||n===2||n===4)space.prepare();
  if(n===0)setTimeout(startCity,0);
@@ -3512,10 +3512,10 @@ function leave(){
  homecoming=!reduced&&sessionHits.length>initialHits?{origins,start:stageTime,prior:initialHits,heard:new Set()}:null;
  space.render(stageTime);get('watch').focus({preventScroll:true})
 }
-// Download each compact clip once. A warmed blob never competes with a second range request.
+// Mobile demo clips use the same media element for buffering and playback.
 const clipNotice=get('clipNotice'),clips=sourceFilms.map((video,i)=>({
  video,url:get(video.dataset.movie)?.textContent?.trim().replace('.mp4','-phone.mp4'),
- label:i?'对标账号':'关键词',started:false,percent:0,ready:false,stream:false
+ label:i?'对标账号':'关键词',started:false,stream:false
 }));
 let clipEpoch=0,warmTimer=0;
 function clearClipUI(){
@@ -3527,39 +3527,24 @@ function clipMessage(text,action){
  clipNotice.disabled=!action;clipNotice.onclick=action||null;clipNotice.hidden=false
 }
 function warmOne(item){
- if(item.promise)return item.promise;
+ if(item.started)return;
  const v=item.video;
  if(!item.url)item.url=get(v.dataset.movie).textContent.trim().replace('.mp4','-phone.mp4');
- item.started=true;
- item.promise=new Promise(resolve=>{
-  const xhr=new XMLHttpRequest();
-  item.streamNow=()=>{if(!item.ready){xhr.abort();finish(null)}};
-  function finish(blob){
-   item.streamNow=null;
-   if(item.ready)return;
-   let src=item.url;
-   try{
-    if(blob&&blob.size>1024)src=URL.createObjectURL(blob.type==='video/mp4'?blob:new Blob([blob],{type:'video/mp4'}))
-   }catch{}
-   item.stream=src===item.url;
-   v.preload=item.stream?'metadata':'auto';v.muted=true;v.src=src;
-   item.ready=true;resolve()
-  }
-  try{
-   xhr.open('GET',item.url);xhr.responseType='blob';xhr.timeout=25000;
-   xhr.onprogress=e=>{
-    if(e.lengthComputable)item.percent=Math.min(99,Math.floor(e.loaded*100/e.total));
-    if(show.open&&currentFilm===v&&!item.ready)clipMessage(item.label+'演示加载中'+(item.percent?' · '+item.percent+'%':'…'))
-   };
-   xhr.onload=()=>finish(xhr.status===200?xhr.response:null);
-   xhr.onabort=xhr.onerror=xhr.ontimeout=()=>finish(null);xhr.send()
-  }catch{finish(null)}
- });
- return item.promise
+ item.started=item.stream=true;
+ v.muted=true;v.preload='auto';v.src=item.url
 }
 function warmClips(){
  if(!compactView||clips[0].started)return;
- warmOne(clips[0]).then(()=>warmOne(clips[1]))
+ // WebKit may pause preloading before the end. Start clip two with 3/4 buffered.
+ const first=clips[0].video,events=['progress','loadeddata','canplay','suspend','timeupdate'];
+ const next=()=>{
+  const b=first.buffered;
+  if(!b.length||!Number.isFinite(first.duration)||b.end(0)<first.duration*.75)return;
+  for(const e of events)first.removeEventListener(e,next);
+  warmOne(clips[1])
+ };
+ for(const e of events)first.addEventListener(e,next);
+ warmOne(clips[0])
 }
 function scheduleClips(n){
  if(!compactView){
@@ -3574,7 +3559,15 @@ function scheduleClips(n){
   first.preload='auto';clips[0].started=prepareClip(first);return
  }
  if(clips[0].started)return;if(warmTimer){if(n===4)return;clearTimeout(warmTimer)}
- warmTimer=setTimeout(()=>{warmTimer=0;warmClips()},n===4?1200:0)
+ warmTimer=setTimeout(()=>{
+  warmTimer=0;
+  if(n===4){
+   // Opportunistic only. Keep the old scan-time start when the map or audio is still loading.
+   if(page!==4||!window.THREE||!sheet?.done||!sheet.ready||(sheet.local&&!window.wuhouLines))return;
+   if(mixer&&(!diveBuffer||document.body.dataset.bgm!=='ready'))return
+  }
+  warmClips()
+ },n===4?5600:0)
 }
 function startFilm(v,m){
  const item=clips[m===0?0:1],epoch=clipEpoch;
@@ -3610,11 +3603,8 @@ function startFilm(v,m){
   setTimeout(()=>{if(active()&&!v.paused&&v.readyState<3)loading()},250)
  }
  if(compactView){
-  warmClips();
-  if(!item.ready){
-   clipMessage(item.label+'演示加载中'+(item.percent?' · '+item.percent+'%':'…'));
-   warmOne(item).then(run);item.streamNow?.();return
-  }
+  warmClips();warmOne(item);
+  if(v.error)v.load()
  }
  run()
 }
