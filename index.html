@@ -3535,11 +3535,12 @@ function warmOne(item){
 }
 function warmClips(){
  if(!compactView||clips[0].started)return;
- // WebKit may pause preloading before the end. Start clip two with 3/4 buffered.
+ // Allow for WebKit pausing before the end, but protect an active slow stream.
  const first=clips[0].video,events=['progress','loadeddata','canplay','suspend','timeupdate'];
  const next=()=>{
   const b=first.buffered;
-  if(!b.length||!Number.isFinite(first.duration)||b.end(0)<first.duration*.75)return;
+  const target=first.paused&&first.currentTime===0?first.duration*.75:first.duration-.1;
+  if(!b.length||!Number.isFinite(target)||b.end(0)<target)return;
   for(const e of events)first.removeEventListener(e,next);
   warmOne(clips[1])
  };
